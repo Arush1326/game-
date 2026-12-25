@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Gaming Studio — Find your next favorite game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20243a;
+      --muted: #777d91;
+      --paper: #fff;
+      --canvas: #f6f7fb;
+      --purple: #7657f6;
+      --line: #eceef4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      height: 76px; display: flex; align-items: center; gap: 38px; padding: 0 max(5vw, 24px);
+      background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 22px; font-weight: 850; letter-spacing: -1px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: white; background: linear-gradient(145deg, #ff8c73, #f6538c); font-size: 19px; }
+    .brand-name { display: flex; align-items: center; gap: 5px; }
+    .brand-name strong { padding: 4px 7px; border-radius: 7px; color: white; background: linear-gradient(110deg, #7657f6, #b25cf6); font-size: 18px; letter-spacing: -.7px; box-shadow: 0 3px 10px #7657f633; }
+    .brand-name span { color: #282541; }
+    .nav { display: flex; gap: 27px; }
+    .nav a { text-decoration: none; color: #74798d; font-size: 14px; font-weight: 650; }
+    .nav a:first-child, .nav a:hover { color: var(--purple); }
+    .search { position: relative; margin-left: auto; width: min(290px, 32vw); }
+    .search span { position: absolute; left: 14px; top: 10px; font-size: 17px; color: #9297a9; }
+    .search input { width: 100%; height: 40px; padding: 0 14px 0 41px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: #f8f9fc; color: var(--ink); }
+    .search input:focus { border-color: #b8aaff; box-shadow: 0 0 0 3px #7657f61a; }
+    main { max-width: 1240px; margin: auto; padding: 28px 28px 70px; }
+    .hero {
+      min-height: 278px; padding: 44px 55px; border-radius: 26px; color: white; overflow: hidden; position: relative;
+      background: radial-gradient(circle at 84% 18%, #ffb15d 0 9%, transparent 9.5%), radial-gradient(circle at 77% 85%, #fa6c9a 0 17%, transparent 17.5%), linear-gradient(112deg, #6650ed 0%, #9273f8 54%, #c17cfa 100%);
+      display: flex; align-items: center; margin-bottom: 37px;
+    }
+    .hero::after { content: "✦"; position: absolute; right: 12%; top: 25px; font-size: 150px; opacity: .14; transform: rotate(18deg); }
+    .hero-copy { max-width: 540px; position: relative; z-index: 1; }
+    .eyebrow { margin: 0 0 13px; font-size: 12px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; opacity: .85; }
+    .hero h1 { margin: 0; max-width: 490px; font-size: clamp(34px, 5vw, 53px); letter-spacing: -2px; line-height: 1.04; }
+    .hero p { margin: 15px 0 22px; color: #f1edff; font-size: 15px; }
+    .hero button { border: 0; border-radius: 11px; background: white; color: #5d48d3; padding: 12px 19px; font-weight: 800; box-shadow: 0 5px 14px #39219b30; }
+    .hero-art { position: absolute; right: 10%; top: 50%; transform: translateY(-50%) rotate(-9deg); font-size: 134px; filter: drop-shadow(0 14px 8px #4324a244); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 2px 17px; }
+    .section-head h2 { font-size: 22px; letter-spacing: -.6px; margin: 0; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .categories { display: flex; gap: 9px; overflow-x: auto; padding: 2px 0 20px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; border: 1px solid #e8eaf2; background: white; color: #777d91; border-radius: 22px; padding: 9px 15px; font-size: 13px; font-weight: 700; }
+    .chip.active, .chip:hover { background: #7657f6; border-color: #7657f6; color: white; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 19px; }
+    .card { min-width: 0; background: white; border-radius: 17px; padding: 10px; box-shadow: 0 4px 18px #23284a08; transition: transform .18s, box-shadow .18s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px #23284a14; }
+    .art { width: 100%; aspect-ratio: 1.52; border-radius: 12px; display: grid; place-items: center; font-size: 64px; position: relative; overflow: hidden; }
+    .art::before, .art::after { content: ""; position: absolute; border-radius: 50%; background: #ffffff24; }
+    .art::before { width: 125px; height: 125px; right: -22px; top: -42px; }
+    .art::after { width: 70px; height: 70px; left: -17px; bottom: -24px; }
+    .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .art .game-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 17px; background: #ffffffdb; font-size: 32px; box-shadow: 0 5px 15px #13152b30; }
+    .free-tag { position: absolute; z-index: 1; top: 9px; left: 9px; padding: 5px 8px; border-radius: 7px; background: #ffffffed; color: #563fc6; font-size: 9px; font-weight: 900; letter-spacing: .7px; }
+    .art span { position: relative; z-index: 1; filter: drop-shadow(0 8px 5px #15204425); transition: transform .2s; }
+    .card:hover .art span { transform: scale(1.09) rotate(-5deg); }
+    .card-info { display: flex; align-items: center; gap: 10px; padding: 12px 3px 3px; }
+    .game-name { min-width: 0; flex: 1; }
+    .game-name h3 { margin: 0 0 3px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-name p { margin: 0; color: #9297a8; font-size: 11px; }
+    .play { flex: 0 0 auto; width: 35px; height: 35px; border: 0; border-radius: 11px; background: #f0edff; color: #7657f6; font-size: 15px; }
+    .play:hover { color: white; background: #7657f6; }
+    .empty { display: none; grid-column: 1/-1; text-align: center; padding: 50px; color: var(--muted); background: white; border-radius: 16px; }
+    footer { text-align: center; color: #999daf; font-size: 12px; padding: 30px 0 0; }
+    .creator-credit { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; }
+    .creator-name { padding: 5px 10px; border-radius: 8px; color: #fff; background: linear-gradient(110deg, #7657f6, #b25cf6); font-weight: 800; box-shadow: 0 3px 10px #7657f633; }
+    .creator-degree { color: #686d82; font-weight: 650; }
+    .modal { position: fixed; inset: 0; background: #17182bc9; display: none; place-items: center; padding: 20px; z-index: 5; }
+    .modal.open { display: grid; }
+    .game-box { width: min(620px, 100%); max-height: 92vh; overflow: auto; padding: 22px; border-radius: 20px; background: white; box-shadow: 0 25px 90px #08091666; }
+    .game-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .game-top h2 { margin: 0; font-size: 20px; }
+    .close { border: 0; width: 35px; height: 35px; border-radius: 10px; background: #f3f4f8; font-size: 21px; color: #74798d; }
+    .game-content { min-height: 290px; display: grid; place-items: center; border-radius: 14px; padding: 16px; background: #f6f7fb; text-align: center; }
+    .hint { color: #777d91; font-size: 13px; margin: 12px 0 0; }
+    .action { border: 0; border-radius: 10px; background: var(--purple); color: white; padding: 10px 16px; font-weight: 750; }
+    .quick-game { width: min(390px, 100%); }
+    .quick-game h3 { margin: 0 0 15px; font-size: 23px; }
+    .quick-game input { width: 100%; height: 43px; padding: 0 12px; margin: 0 0 10px; border: 1px solid #e2e4ec; border-radius: 10px; text-align: center; font-size: 17px; }
+    .quick-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    .quick-buttons button { min-width: 70px; min-height: 43px; border: 0; border-radius: 11px; background: white; color: #4c5064; font-size: 17px; font-weight: 750; box-shadow: 0 2px 8px #2225450d; }
+    .quick-buttons button:hover { background: #efecff; color: var(--purple); }
+    .quick-buttons .action { color: white; background: var(--purple); font-size: 14px; }
+    .quick-status { min-height: 23px; margin: 12px 0; color: #666c80; font-weight: 700; }
+    .mole-grid { display: grid; grid-template-columns: repeat(3, 70px); gap: 8px; justify-content: center; }
+    .mole-grid button { height: 64px; border: 0; border-radius: 13px; background: white; font-size: 29px; }
+    .mole-grid button.active { background: #ffdf9a; }
+    .highlight-number { color: #7657f6; font-size: 48px; font-weight: 900; }
+    .race-grid { display: grid; grid-template-columns: repeat(5, 42px); grid-template-rows: repeat(6, 42px); gap: 4px; padding: 8px; border-radius: 12px; background: #34394d; }
+    .race-grid span { display: grid; place-items: center; border-radius: 6px; background: #555b6f; font-size: 22px; }
+    .maze-grid { display: grid; grid-template-columns: repeat(7, 34px); gap: 3px; }
+    .maze-grid span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 5px; background: white; }
+    .maze-grid span.wall { background: #555174; }
+    .health-track { height: 13px; overflow: hidden; border-radius: 8px; background: #e8eaf1; }
+    .health-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#7bdc9a,#3bbd76); transition: width .25s; }
+    .combat-arena { display: flex; justify-content: space-around; align-items: center; gap: 20px; padding: 22px; border-radius: 15px; background: linear-gradient(140deg,#292d49,#5d4c8e); color: white; font-size: 56px; }
+    .wildlife-grid { display: grid; grid-template-columns: repeat(3, 70px); gap: 8px; justify-content: center; }
+    .wildlife-grid button { height: 64px; border: 0; border-radius: 13px; background: #e1f2dc; font-size: 28px; }
+    .wildlife-grid button.active { background: #ffedb5; }
+    .ttt { display: grid; grid-template-columns: repeat(3, 78px); gap: 8px; }
+    .ttt button { height: 78px; border: 0; border-radius: 13px; background: white; color: #7657f6; font-size: 35px; font-weight: 800; box-shadow: 0 2px 8px #2225450d; }
+    .memory { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
+    .memory button { height: 62px; border: 0; border-radius: 12px; background: #846af5; color: white; font-size: 25px; }
+    .memory button.revealed, .memory button.matched { background: white; color: #292d45; }
+    .memory button.matched { background: #ddf7e9; }
+    .score { margin: 0 0 13px; font-weight: 750; color: #555b70; }
+    .snake-wrap { display: grid; justify-items: center; }
+    #snakeCanvas { max-width: 100%; border-radius: 10px; background: #1d2543; }
+    .mobile-controls { display: grid; grid-template-columns: repeat(3, 42px); gap: 4px; margin-top: 10px; }
+    .mobile-controls button { height: 36px; border: 0; border-radius: 8px; background: white; color: #555b70; font-size: 17px; }
+    .mobile-controls button:first-child { grid-column: 2; }
+    .mobile-controls button:nth-child(2) { grid-column: 1; }
+    .mobile-controls button:nth-child(3) { grid-column: 2; }
+    .mobile-controls button:nth-child(4) { grid-column: 3; grid-row: 2; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 66px); gap: 7px; padding: 9px; border-radius: 12px; background: #c7bcae; }
+    .tiles div { height: 66px; display: grid; place-items: center; border-radius: 8px; background: #ddd4c7; font-size: 22px; font-weight: 850; color: #574f45; }
+    .tiles .v2 { background: #eee4d8; } .tiles .v4 { background: #ede0c8; } .tiles .v8 { background: #f2b179; color: white; } .tiles .v16 { background: #f59563; color: white; } .tiles .v32, .tiles .v64 { background: #f67c5f; color: white; } .tiles .big { background: #edcf72; color: white; font-size: 18px; }
+    .no-scroll { overflow: hidden; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero-art { right: 5%; font-size: 110px; } }
+    @media (max-width: 650px) {
+      .topbar { height: auto; min-height: 66px; padding: 12px 17px; gap: 14px; flex-wrap: wrap; }
+      .nav { order: 3; width: 100%; justify-content: space-between; gap: 10px; }
+      .nav a { font-size: 12px; }
+      .search { width: min(200px, 48vw); }
+      main { padding: 18px 15px 45px; }
+      .hero { min-height: 260px; padding: 30px 25px; }
+      .hero-art { right: 1%; top: 75%; font-size: 88px; opacity: .75; }
+      .hero-copy { max-width: 90%; }
+      .hero p { max-width: 280px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .art { font-size: 51px; }
+      .card { padding: 7px; }
+      .game-box { padding: 16px; }
+    }
+    @media (max-width: 360px) { .grid { grid-template-columns: 1fr 1fr; } .game-name h3 { font-size: 12px; } .play { width: 30px; height: 30px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Gaming Studio home"><span class="brand-mark">✦</span><span class="brand-name"><strong>Gaming</strong><span>Studio</span></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#games">Discover</a><a href="#games" data-filter-link="Puzzle">Puzzle</a><a href="#games" data-filter-link="Arcade">Arcade</a><a href="#games" data-filter-link="Casual">Casual</a>
+    </nav>
+    <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search games..." aria-label="Search games"></label>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Your next favorite is here</p>
+        <h1>Big fun. Just one click away.</h1>
+        <p>Jump into a quick game, challenge your brain, and find your new high score.</p>
+        <button id="explore">Explore games&nbsp; →</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">🎮</div>
+    </section>
+    <section id="games" aria-labelledby="games-title">
+      <div class="section-head"><h2 id="games-title">Find your game</h2><p id="game-count"></p></div>
+      <p style="margin:-10px 2px 15px;color:#777d91;font-size:13px">Every game is free to play — pick a genre and jump in.</p>
+      <div class="categories" id="categories" aria-label="Filter games by category"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <footer>Made for your next little break · Pick a game and play<div class="creator-credit"><span class="creator-name">Arush Choudhary</span><span class="creator-degree">B.Tech CSE (AI) · 1st Year</span></div></footer>
+  </main>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="game-title">
+    <div class="game-box">
+      <div class="game-top"><h2 id="game-title"></h2><button class="close" id="close" aria-label="Close game">×</button></div>
+      <div class="game-content" id="game-content"></div>
+    </div>
+  </div>
+  <script>
+    const games = [
+      { id: "snake", name: "Neon Snake", category: "Arcade", icon: "🐍", photo: "photo-1511512578047-dfb367046420", color: "linear-gradient(135deg,#b8f4dd,#66d6b2)", description: "Eat, grow, and don't crash" },
+      { id: "memory", name: "Memory Match", category: "Puzzle", icon: "🧠", photo: "photo-1511882150382-421056c89033", color: "linear-gradient(135deg,#ffe4a8,#ffb875)", description: "Find all the matching pairs" },
+      { id: "2048", name: "2048", category: "Puzzle", icon: "🔢", photo: "photo-1550745165-9bc0b252726f", color: "linear-gradient(135deg,#c9c5ff,#978af4)", description: "Slide tiles to reach 2048" },
+      { id: "tictactoe", name: "Tic Tac Toe", category: "Casual", icon: "⭕", photo: "photo-1612287230202-1ff1d85d1bdf", color: "linear-gradient(135deg,#ffc6d5,#f58cac)", description: "Can you beat the computer?" },
+      { id: "memory", name: "Emoji Pairs", category: "Casual", icon: "🎨", photo: "photo-1493711662062-fa541adb3fc8", color: "linear-gradient(135deg,#bce8ff,#78c8f4)", description: "A colorful matching game" },
+      { id: "snake", name: "Pixel Worm", category: "Casual", icon: "🪱", photo: "photo-1542751371-adc38448a05e", color: "linear-gradient(135deg,#d2f0a0,#9bcc5e)", description: "A tiny arcade classic" },
+      { id: "2048", name: "Number Merge", category: "Arcade", icon: "🟪", photo: "photo-1556438064-2d7646166914", color: "linear-gradient(135deg,#ffd0a8,#f8a06c)", description: "Make the biggest tile" },
+      { id: "tictactoe", name: "XO Showdown", category: "Puzzle", icon: "❌", photo: "photo-1548686304-89d188a80029", color: "linear-gradient(135deg,#f6d1ff,#c88fe7)", description: "A quick strategic classic" },
+      { id: "rps", name: "Rock Paper Scissors", category: "Casual", icon: "✊", photo: "photo-1593305841991-05c297ba4575", color: "linear-gradient(135deg,#ffd0cc,#ff8c91)", description: "Take on the computer" },
+      { id: "tap", name: "Tap Rush", category: "Arcade", icon: "⚡", photo: "photo-1511512578047-dfb367046420", color: "linear-gradient(135deg,#fff2a8,#ffc84e)", description: "How fast can you tap?" },
+      { id: "math", name: "Quick Math", category: "Puzzle", icon: "➗", photo: "photo-1509228468518-180dd4864904", color: "linear-gradient(135deg,#c8f0ff,#7ec8f3)", description: "Solve before time runs out" },
+      { id: "guess", name: "Number Detective", category: "Puzzle", icon: "🔍", photo: "photo-1518770660439-4636190af475", color: "linear-gradient(135deg,#d6ccff,#a18cf4)", description: "Find the hidden number" },
+      { id: "whack", name: "Whack-a-Star", category: "Arcade", icon: "⭐", photo: "photo-1511512578047-dfb367046420", color: "linear-gradient(135deg,#ffd4a8,#fa9f64)", description: "Catch as many stars as you can" },
+      { id: "racing", name: "Pocket Racer", category: "Racing", icon: "🏎️", photo: "photo-1492144534655-ae79c964c9d7", color: "linear-gradient(135deg,#ffd0a8,#ff8d73)", description: "Dodge traffic and race for a high score" },
+      { id: "sports", name: "Penalty Shootout", category: "Sports", icon: "⚽", photo: "photo-1521412644187-c49fa049e84d", color: "linear-gradient(135deg,#c8f1ca,#71cb88)", description: "Pick a corner and score a goal" },
+      { id: "trivia", name: "Trivia Challenge", category: "Trivia", icon: "💡", photo: "photo-1503676260728-1c00da094a0b", color: "linear-gradient(135deg,#d7d1ff,#9d8cf6)", description: "Test your general knowledge" },
+      { id: "maze", name: "Maze Quest", category: "Adventure", icon: "🗺️", photo: "photo-1519681393784-d120267933ba", color: "linear-gradient(135deg,#c8e8ff,#76b8eb)", description: "Find the path to the treasure" },
+      { id: "bus", name: "City Bus Driver", category: "Driving", icon: "🚌", photo: "photo-1570125909232-eb263c188f7e", color: "linear-gradient(135deg,#c4e7ff,#83b8f4)", description: "Drive your route and pick up passengers" },
+      { id: "combat", name: "Robot Arena", category: "Action", icon: "🤖", photo: "photo-1485827404703-89b55fcc595e", color: "linear-gradient(135deg,#d8ccff,#9079ed)", description: "A friendly, non-graphic robot battle" },
+      { id: "hunting", name: "Safari Animal Hunt", category: "Wildlife", icon: "📸", photo: "photo-1472396961693-142e6e269027", color: "linear-gradient(135deg,#d8f0bc,#8acb78)", description: "Track safari animals and photograph them" }
+    ];
+    const categories = ["All games", "Arcade", "Puzzle", "Casual", "Racing", "Driving", "Action", "Wildlife", "Sports", "Trivia", "Adventure"];
+    let activeCategory = "All games";
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+    const categoryEl = document.getElementById("categories");
+
+    function renderCategories() {
+      categoryEl.innerHTML = categories.map(c => `<button class="chip ${c === activeCategory ? "active" : ""}" data-category="${c}">${c}</button>`).join("");
+    }
+    function renderGames() {
+      const query = search.value.trim().toLowerCase();
+      const filtered = games.filter(g => (activeCategory === "All games" || g.category === activeCategory) && `${g.name} ${g.category} ${g.description}`.toLowerCase().includes(query));
+      document.getElementById("game-count").textContent = `${filtered.length} games to play`;
+      grid.innerHTML = filtered.map(g => `<article class="card"><div class="art" style="background:${g.color}"><img src="https://images.unsplash.com/${g.photo}?auto=format&fit=crop&w=600&q=75" alt="${g.name} game thumbnail" loading="lazy" onerror="this.remove()"><span class="free-tag">FREE</span><span class="game-icon">${g.icon}</span></div><div class="card-info"><div class="game-name"><h3>${g.name}</h3><p>${g.category} · Free</p></div><button class="play" data-index="${games.indexOf(g)}" aria-label="Play ${g.name}">▶</button></div></article>`).join("") + '<div class="empty" id="empty">No games found. Try another search.</div>';
+      if (!filtered.length) document.getElementById("empty").style.display = "block";
+    }
+    renderCategories(); renderGames();
+    categoryEl.addEventListener("click", e => {
+      const button = e.target.closest("[data-category]");
+      if (!button) return;
+      activeCategory = button.dataset.category; renderCategories(); renderGames();
+    });
+    document.querySelectorAll("[data-filter-link]").forEach(link => link.addEventListener("click", () => {
+      activeCategory = link.dataset.filterLink; renderCategories(); renderGames();
+    }));
+    search.addEventListener("input", renderGames);
+    document.getElementById("explore").addEventListener("click", () => document.getElementById("games").scrollIntoView({ behavior: "smooth" }));
+
+    const modal = document.getElementById("modal");
+    const gameContent = document.getElementById("game-content");
+    let cleanupGame = () => {};
+    function openGame(game) {
+      document.getElementById("game-title").textContent = game.name;
+      modal.classList.add("open"); document.body.classList.add("no-scroll");
+      cleanupGame(); cleanupGame = () => {};
+      if (game.id === "snake") startSnake();
+      else if (game.id === "memory") startMemory();
+      else if (game.id === "2048") start2048();
+      else if (game.id === "tictactoe") startTicTacToe();
+      else if (game.id === "rps") startRps();
+      else if (game.id === "tap") startTapRush();
+      else if (game.id === "math") startQuickMath();
+      else if (game.id === "guess") startNumberDetective();
+      else if (game.id === "racing") startPocketRacer();
+      else if (game.id === "bus") startCityBusDriver();
+      else if (game.id === "combat") startRobotArena();
+      else if (game.id === "hunting") startWildlifePhotoHunt();
+      else if (game.id === "sports") startPenaltyShootout();
+      else if (game.id === "trivia") startTrivia();
+      else if (game.id === "maze") startMazeQuest();
+      else startWhackAStar();
+    }
+    function closeGame() {
+      modal.classList.remove("open"); document.body.classList.remove("no-scroll");
+      cleanupGame(); cleanupGame = () => {};
+    }
+    grid.addEventListener("click", e => {
+      const button = e.target.closest("[data-index]");
+      if (button) openGame(games[Number(button.dataset.index)]);
+    });
+    document.getElementById("close").addEventListener("click", closeGame);
+    modal.addEventListener("click", e => { if (e.target === modal) closeGame(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeGame();
+      if (modal.classList.contains("open") && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    });
+    function startTicTacToe() {
+      let board = Array(9).fill("");
+      let finished = false;
+      gameContent.innerHTML = '<div><p class="score" id="ttt-status">Your turn — you are ✕</p><div class="ttt" id="ttt-board"></div><p class="hint">Tap a square to play</p></div>';
+      const boardEl = document.getElementById("ttt-board");
+      function draw() {
+        boardEl.innerHTML = board.map((v, i) => `<button data-cell="${i}" aria-label="Square ${i + 1}">${v}</button>`).join("");
+      }
+      function winner(b) {
+        for (const [a, c, d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        return b.every(Boolean) ? "draw" : "";
+      }
+      boardEl.addEventListener("click", e => {
+        const cell = e.target.closest("[data-cell]");
+        if (!cell || finished || board[Number(cell.dataset.cell)]) return;
+        board[Number(cell.dataset.cell)] = "✕";
+        let result = winner(board);
+        if (!result) {
+          const available = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+          const move = available.find(i => {
+            const test = board.slice(); test[i] = "○"; return winner(test) === "○";
+          }) ?? available.find(i => {
+            const test = board.slice(); test[i] = "✕"; return winner(test) === "✕";
+          }) ?? (board[4] === "" ? 4 : available[Math.floor(Math.random() * available.length)]);
+          if (move !== undefined) board[move] = "○";
+          result = winner(board);
+        }
+        draw();
+        if (result) { finished = true; document.getElementById("ttt-status").textContent = result === "draw" ? "It's a draw!" : result === "✕" ? "You win! 🎉" : "Computer wins!"; }
+      });
+      draw();
+    }
+    function startMemory() {
+      const symbols = ["🍓","🚀","🌈","🐸","🍓","🚀","🌈","🐸","🍕","🐼","🍕","🐼","🦋","⭐","🦋","⭐"].sort(() => Math.random() - .5);
+      let first = null, lock = false, matches = 0, moves = 0;
+      gameContent.innerHTML = '<div><p class="score" id="memory-score">Moves: 0 · Pairs: 0/8</p><div class="memory" id="memory-board"></div><p class="hint">Flip two cards and find a match</p></div>';
+      const board = document.getElementById("memory-board");
+      board.innerHTML = symbols.map((_, i) => `<button data-card="${i}" aria-label="Hidden card">?</button>`).join("");
+      let timer;
+      board.addEventListener("click", e => {
+        const card = e.target.closest("[data-card]");
+        if (!card || lock || card.classList.contains("matched") || card.classList.contains("revealed")) return;
+        const i = Number(card.dataset.card); card.textContent = symbols[i]; card.classList.add("revealed");
+        if (first === null) { first = { card, symbol: symbols[i] }; return; }
+        moves++;
+        if (first.symbol === symbols[i]) {
+          first.card.classList.add("matched"); card.classList.add("matched"); first = null; matches++;
+        } else {
+          lock = true; const previous = first.card; first = null;
+          timer = setTimeout(() => { previous.textContent = "?"; card.textContent = "?"; previous.classList.remove("revealed"); card.classList.remove("revealed"); lock = false; }, 700);
+        }
+        document.getElementById("memory-score").textContent = matches === 8 ? `You did it in ${moves} moves! 🎉` : `Moves: ${moves} · Pairs: ${matches}/8`;
+      });
+      cleanupGame = () => clearTimeout(timer);
+    }
+    function startSnake() {
+      gameContent.innerHTML = '<div class="snake-wrap"><p class="score" id="snake-score">Score: 0 · Press an arrow key to start</p><canvas id="snakeCanvas" width="320" height="320" aria-label="Snake game board"></canvas><div class="mobile-controls"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div><p class="hint">Use arrow keys or buttons · Avoid the walls!</p></div>';
+      const canvas = document.getElementById("snakeCanvas"), ctx = canvas.getContext("2d"), size = 16;
+      let snake = [{ x: 10, y: 10 }], food = { x: 5, y: 5 }, direction = { x: 0, y: 0 }, next = direction, score = 0, timer, ended = false;
+      function draw() {
+        ctx.fillStyle = "#1d2543"; ctx.fillRect(0, 0, 320, 320);
+        ctx.fillStyle = "#ff728c"; ctx.fillRect(food.x * size + 3, food.y * size + 3, 10, 10);
+        snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? "#9ff4ca" : "#62dca7"; ctx.fillRect(s.x * size + 1, s.y * size + 1, 14, 14); });
+      }
+      function tick() {
+        if (next.x === -direction.x && next.y === -direction.y) next = direction;
+        direction = next;
+        if (direction.x || direction.y) {
+          const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+          if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || snake.some((p, i) => i > 0 && p.x === head.x && p.y === head.y)) {
+            ended = true; clearInterval(timer); document.getElementById("snake-score").textContent = `Game over! Score: ${score} · Close to play again`; return;
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score++; document.getElementById("snake-score").textContent = `Score: ${score}`;
+            do { food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) }; } while (snake.some(p => p.x === food.x && p.y === food.y));
+          } else snake.pop();
+        }
+        draw();
+      }
+      function setDirection(name) {
+        const dirs = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+        if (!ended) next = dirs[name];
+      }
+      function key(e) {
+        const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+        if (dirs[e.key]) { e.preventDefault(); setDirection(dirs[e.key]); }
+      }
+      document.addEventListener("keydown", key);
+      gameContent.querySelector(".mobile-controls").addEventListener("click", e => { const b = e.target.closest("[data-dir]"); if (b) setDirection(b.dataset.dir); });
+      draw(); timer = setInterval(tick, 125);
+      cleanupGame = () => { clearInterval(timer); document.removeEventListener("keydown", key); };
+    }
+    function start2048() {
+      let board = Array(16).fill(0), score = 0;
+      board[Math.floor(Math.random() * 16)] = 2;
+      function spawn() {
+        const free = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+        if (free.length) board[free[Math.floor(Math.random() * free.length)]] = Math.random() < .9 ? 2 : 4;
+      }
+      gameContent.innerHTML = '<div><p class="score" id="tile-score">Score: 0</p><div class="tiles" id="tiles"></div><p class="hint">Use arrow keys or swipe to slide tiles</p><button class="action" id="tile-new">New game</button></div>';
+      const tilesEl = document.getElementById("tiles");
+      function draw() {
+        tilesEl.innerHTML = board.map(v => `<div class="${v ? (v <= 64 ? "v" + v : "big") : ""}">${v || ""}</div>`).join("");
+        document.getElementById("tile-score").textContent = `Score: ${score}${board.includes(2048) ? " · You reached 2048! 🎉" : ""}`;
+      }
+      function move(dir) {
+        let changed = false;
+        for (let line = 0; line < 4; line++) {
+          const indexes = Array.from({ length: 4 }, (_, pos) => dir === "left" ? line * 4 + pos : dir === "right" ? line * 4 + 3 - pos : dir === "up" ? pos * 4 + line : (3 - pos) * 4 + line);
+          let values = indexes.map(i => board[i]).filter(Boolean);
+          for (let i = 0; i < values.length - 1; i++) {
+            if (values[i] === values[i + 1]) { values[i] *= 2; score += values[i]; values.splice(i + 1, 1); }
+          }
+          values = values.concat(Array(4 - values.length).fill(0));
+          indexes.forEach((idx, pos) => { if (board[idx] !== values[pos]) changed = true; board[idx] = values[pos]; });
+        }
+        if (changed) { spawn(); draw(); }
+      }
+      function key(e) {
+        const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+        if (dirs[e.key]) { e.preventDefault(); move(dirs[e.key]); }
+      }
+      document.addEventListener("keydown", key);
+      let start = null;
+      tilesEl.addEventListener("touchstart", e => { start = e.touches[0] && { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+      tilesEl.addEventListener("touchend", e => {
+        if (!start || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+        start = null;
+      }, { passive: true });
+      document.getElementById("tile-new").addEventListener("click", () => { board = Array(16).fill(0); score = 0; spawn(); draw(); });
+      draw();
+      cleanupGame = () => document.removeEventListener("keydown", key);
+    }
+    function startRps() {
+      let playerScore = 0, computerScore = 0, matchOver = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="rps-score">You 0 — 0 Computer</p><h3 id="rps-result">Choose your move!</h3><div class="quick-buttons"><button data-choice="rock">✊</button><button data-choice="paper">✋</button><button data-choice="scissors">✌️</button></div><p class="hint">Best of luck — first to 5 wins</p></div>';
+      const result = document.getElementById("rps-result");
+      gameContent.querySelector(".quick-buttons").addEventListener("click", e => {
+        const button = e.target.closest("[data-choice]");
+        if (!button || matchOver) return;
+        const choices = ["rock", "paper", "scissors"], player = button.dataset.choice;
+        const computer = choices[Math.floor(Math.random() * choices.length)];
+        if (player !== computer) {
+          if ((player === "rock" && computer === "scissors") || (player === "paper" && computer === "rock") || (player === "scissors" && computer === "paper")) playerScore++;
+          else computerScore++;
+        }
+        result.textContent = player === computer ? `Tie! Both picked ${computer}.` : `${playerScore > computerScore ? "You win" : "Computer wins"} — ${player} vs ${computer}`;
+        document.getElementById("rps-score").textContent = `You ${playerScore} — ${computerScore} Computer`;
+        if (playerScore === 5 || computerScore === 5) { matchOver = true; result.textContent = playerScore === 5 ? "You won the match! 🎉" : "Computer won the match!"; }
+      });
+    }
+    function startTapRush() {
+      let taps = 0, seconds = 10, timer = null, running = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="tap-score">10 seconds · 0 taps</p><button class="action" id="tap-button">Start tapping!</button><p class="hint">Tap as fast as you can before time runs out.</p></div>';
+      const button = document.getElementById("tap-button"), scoreEl = document.getElementById("tap-score");
+      button.addEventListener("click", () => {
+        if (!running && seconds === 10 && taps === 0) {
+          running = true; button.textContent = "TAP!";
+          timer = setInterval(() => {
+            seconds--; scoreEl.textContent = `${seconds} seconds · ${taps} taps`;
+            if (seconds <= 0) { clearInterval(timer); running = false; button.textContent = `Finished: ${taps} taps`; button.disabled = true; }
+          }, 1000);
+        }
+        if (running) { taps++; scoreEl.textContent = `${seconds} seconds · ${taps} taps`; }
+      });
+      cleanupGame = () => clearInterval(timer);
+    }
+    function startQuickMath() {
+      let score = 0, remaining = 20, timer, answer = 0, locked = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="math-score">20 seconds · Score: 0</p><h3 id="math-question"></h3><div class="quick-buttons" id="math-answers"></div><p class="quick-status" id="math-status"></p></div>';
+      const question = document.getElementById("math-question"), answers = document.getElementById("math-answers");
+      function nextQuestion() {
+        const a = Math.floor(Math.random() * 12) + 2, b = Math.floor(Math.random() * 10) + 2;
+        answer = Math.random() < .5 ? a + b : a * b;
+        question.textContent = `${a} ${answer === a + b ? "+" : "×"} ${b} = ?`;
+        const options = new Set([answer]);
+        while (options.size < 4) options.add(Math.max(1, answer + Math.floor(Math.random() * 11) - 5));
+        answers.innerHTML = [...options].sort(() => Math.random() - .5).map(n => `<button data-answer="${n}">${n}</button>`).join("");
+      }
+      answers.addEventListener("click", e => {
+        const button = e.target.closest("[data-answer]");
+        if (!button || locked || remaining <= 0) return;
+        if (Number(button.dataset.answer) === answer) { score++; document.getElementById("math-status").textContent = "Correct!"; }
+        else document.getElementById("math-status").textContent = "Not quite — keep going!";
+        document.getElementById("math-score").textContent = `${remaining} seconds · Score: ${score}`;
+        nextQuestion();
+      });
+      nextQuestion();
+      timer = setInterval(() => {
+        remaining--; document.getElementById("math-score").textContent = `${remaining} seconds · Score: ${score}`;
+        if (remaining <= 0) { clearInterval(timer); locked = true; question.textContent = `Time! Final score: ${score}`; answers.innerHTML = ""; }
+      }, 1000);
+      cleanupGame = () => clearInterval(timer);
+    }
+    function startNumberDetective() {
+      let target = Math.floor(Math.random() * 100) + 1, attempts = 0, done = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score">I picked a number from 1 to 100</p><div class="highlight-number">?</div><input id="guess-input" type="number" min="1" max="100" placeholder="Your guess" aria-label="Your number guess"><button class="action" id="guess-submit">Guess</button><p class="quick-status" id="guess-status" aria-live="polite">You have unlimited guesses. Go!</p></div>';
+      const input = document.getElementById("guess-input"), status = document.getElementById("guess-status");
+      function submit() {
+        const value = Number(input.value);
+        if (done) return;
+        if (!Number.isInteger(value) || value < 1 || value > 100) { status.textContent = "Enter a whole number from 1 to 100."; return; }
+        attempts++;
+        if (value === target) { status.textContent = `You got it in ${attempts} ${attempts === 1 ? "guess" : "guesses"}! 🎉`; done = true; }
+        else status.textContent = `${value < target ? "Too low" : "Too high"} — try again!`;
+        input.value = ""; input.focus();
+      }
+      document.getElementById("guess-submit").addEventListener("click", submit);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+    }
+    function startWhackAStar() {
+      let score = 0, seconds = 15, active = -1, timer, moleTimer, done = false;
+      gameContent.innerHTML = '<div><p class="score" id="mole-score">15 seconds · Stars: 0</p><div class="mole-grid" id="mole-grid"></div><p class="hint">Tap the star whenever it appears!</p></div>';
+      const board = document.getElementById("mole-grid");
+      board.innerHTML = Array.from({ length: 9 }, (_, i) => `<button data-mole="${i}" aria-label="Spot ${i + 1}"></button>`).join("");
+      function showMole() {
+        active = Math.floor(Math.random() * 9);
+        board.querySelectorAll("button").forEach((button, i) => { button.textContent = i === active ? "⭐" : ""; button.classList.toggle("active", i === active); });
+      }
+      board.addEventListener("click", e => {
+        const button = e.target.closest("[data-mole]");
+        if (!done && button && Number(button.dataset.mole) === active) {
+          score++; document.getElementById("mole-score").textContent = `${seconds} seconds · Stars: ${score}`; showMole();
+        }
+      });
+      showMole();
+      moleTimer = setInterval(showMole, 700);
+      timer = setInterval(() => {
+        seconds--; document.getElementById("mole-score").textContent = `${seconds} seconds · Stars: ${score}`;
+        if (seconds <= 0) { done = true; clearInterval(timer); clearInterval(moleTimer); active = -1; board.querySelectorAll("button").forEach(button => { button.textContent = ""; button.classList.remove("active"); }); document.getElementById("mole-score").textContent = `Time! You caught ${score} stars!`; }
+      }, 1000);
+      cleanupGame = () => { clearInterval(timer); clearInterval(moleTimer); };
+    }
+    function startPocketRacer() {
+      let lane = 2, obstacles = [], score = 0, ended = false, timer;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="race-score">Score: 0 · Use ← → to change lanes</p><div class="race-grid" id="race-grid"></div><div class="quick-buttons" style="margin-top:10px"><button data-lane="-1">←</button><button data-lane="1">→</button></div><p class="hint">Avoid the other cars for as long as you can!</p></div>';
+      const board = document.getElementById("race-grid");
+      function draw() {
+        board.innerHTML = Array.from({ length: 30 }, (_, i) => {
+          const row = Math.floor(i / 5), col = i % 5;
+          return `<span>${row === 5 && col === lane ? "🏎️" : obstacles.some(o => o.row === row && o.lane === col) ? "🚙" : ""}</span>`;
+        }).join("");
+      }
+      function shift(amount) { if (!ended) { lane = Math.max(0, Math.min(4, lane + amount)); draw(); } }
+      function key(e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); shift(e.key === "ArrowLeft" ? -1 : 1); }
+      }
+      document.addEventListener("keydown", key);
+      gameContent.querySelector(".quick-buttons").addEventListener("click", e => {
+        const button = e.target.closest("[data-lane]");
+        if (button) shift(Number(button.dataset.lane));
+      });
+      timer = setInterval(() => {
+        obstacles = obstacles.map(o => ({ lane: o.lane, row: o.row + 1 })).filter(o => o.row < 6);
+        if (obstacles.some(o => o.row === 5 && o.lane === lane)) {
+          ended = true; clearInterval(timer); document.getElementById("race-score").textContent = `Crash! Final score: ${score}`; draw(); return;
+        }
+        if (Math.random() < .65) obstacles.push({ lane: Math.floor(Math.random() * 5), row: 0 });
+        score++; document.getElementById("race-score").textContent = `Score: ${score} · Use ← → to change lanes`; draw();
+      }, 480);
+      draw();
+      cleanupGame = () => { clearInterval(timer); document.removeEventListener("keydown", key); };
+    }
+    function startPenaltyShootout() {
+      let goals = 0, shots = 0, locked = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="shot-score">Goals: 0 · Shots: 0/5</p><h3 id="shot-result">Pick a corner to shoot!</h3><div class="quick-buttons" id="shot-buttons"><button data-shot="Left">↖ Left</button><button data-shot="Center">↑ Center</button><button data-shot="Right">Right ↗</button></div><p class="hint">The goalkeeper will try to guess your shot.</p></div>';
+      const result = document.getElementById("shot-result"), buttons = document.getElementById("shot-buttons");
+      buttons.addEventListener("click", e => {
+        const button = e.target.closest("[data-shot]");
+        if (!button || locked || shots >= 5) return;
+        const choice = button.dataset.shot, keeper = ["Left", "Center", "Right"][Math.floor(Math.random() * 3)];
+        shots++;
+        if (choice === keeper) result.textContent = `Saved! The keeper guessed ${keeper}.`;
+        else { goals++; result.textContent = `GOAL! You shot ${choice.toLowerCase()}! ⚽`; }
+        document.getElementById("shot-score").textContent = `Goals: ${goals} · Shots: ${shots}/5`;
+        if (shots === 5) { locked = true; result.textContent = `Final score: ${goals} goal${goals === 1 ? "" : "s"} out of 5!`; }
+      });
+    }
+    function startTrivia() {
+      const questions = [
+        { q: "Which planet is known as the Red Planet?", a: ["Mars", "Venus", "Jupiter", "Saturn"], correct: "Mars" },
+        { q: "How many sides does a hexagon have?", a: ["Five", "Six", "Seven", "Eight"], correct: "Six" },
+        { q: "Which animal is the largest mammal?", a: ["Elephant", "Blue whale", "Giraffe", "Orca"], correct: "Blue whale" },
+        { q: "What is the capital of Japan?", a: ["Seoul", "Beijing", "Tokyo", "Bangkok"], correct: "Tokyo" },
+        { q: "How many colors are in a rainbow?", a: ["Five", "Six", "Seven", "Eight"], correct: "Seven" }
+      ];
+      let index = 0, score = 0, locked = false, transitionTimer;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="trivia-count"></p><h3 id="trivia-question"></h3><div class="quick-buttons" id="trivia-answers"></div><p class="quick-status" id="trivia-status"></p></div>';
+      const questionEl = document.getElementById("trivia-question"), answersEl = document.getElementById("trivia-answers"), status = document.getElementById("trivia-status");
+      function draw() {
+        if (index >= questions.length) { questionEl.textContent = `Quiz complete! You scored ${score}/${questions.length} 🎉`; answersEl.innerHTML = ""; document.getElementById("trivia-count").textContent = "Nice work!"; locked = true; return; }
+        const item = questions[index];
+        document.getElementById("trivia-count").textContent = `Question ${index + 1} of ${questions.length} · Score: ${score}`;
+        questionEl.textContent = item.q;
+        answersEl.innerHTML = item.a.map(answer => `<button data-trivia="${answer}">${answer}</button>`).join("");
+        status.textContent = "";
+      }
+      answersEl.addEventListener("click", e => {
+        const button = e.target.closest("[data-trivia]");
+        if (!button || locked) return;
+        if (button.dataset.trivia === questions[index].correct) { score++; status.textContent = "Correct!"; }
+        else status.textContent = `Answer: ${questions[index].correct}`;
+        index++; locked = true;
+        transitionTimer = setTimeout(() => { locked = false; draw(); }, 650);
+      });
+      draw();
+      cleanupGame = () => clearTimeout(transitionTimer);
+    }
+    function startMazeQuest() {
+      const maze = [
+        ".......", "######.", "######.", "##.....", "##.####", "...####", ".######"
+      ];
+      let player = { x: 0, y: 6 }, done = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="maze-status">🗺️ Find the treasure at the top-right corner</p><div class="maze-grid" id="maze-grid"></div><div class="quick-buttons" style="margin-top:10px"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><p class="hint">Use arrow keys or buttons to move through the maze.</p></div>';
+      const board = document.getElementById("maze-grid");
+      function draw() {
+        board.innerHTML = maze.map((row, y) => [...row].map((cell, x) => `<span class="${cell === "#" ? "wall" : ""}">${player.x === x && player.y === y ? "🧭" : x === 6 && y === 0 ? "💎" : ""}</span>`).join("")).join("");
+      }
+      function move(direction) {
+        if (done) return;
+        const delta = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[direction];
+        const x = player.x + delta[0], y = player.y + delta[1];
+        if (maze[y] && maze[y][x] === ".") player = { x, y };
+        if (player.x === 6 && player.y === 0) { done = true; document.getElementById("maze-status").textContent = "Treasure found! You escaped! 🎉"; }
+        draw();
+      }
+      function key(e) {
+        const directions = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+        if (directions[e.key]) { e.preventDefault(); move(directions[e.key]); }
+      }
+      document.addEventListener("keydown", key);
+      gameContent.querySelector(".quick-buttons").addEventListener("click", e => {
+        const button = e.target.closest("[data-move]");
+        if (button) move(button.dataset.move);
+      });
+      draw();
+      cleanupGame = () => document.removeEventListener("keydown", key);
+    }
+    function startCityBusDriver() {
+      let lane = 2, passengers = 0, bumps = 0, tickCount = 0, objects = [], finished = false;
+      gameContent.innerHTML = '<div class="quick-game"><p class="score" id="bus-score">Passengers: 0/5 · Bumps: 0/3</p><div class="race-grid" id="bus-grid"></div><div class="quick-buttons" id="bus-controls" style="margin-top:10px"><button data-bus="left">←</button><button data-bus="right">→</button><button data-bus="up">Advance route</button></div><p class="hint">Drive into 🧍 stops to pick up passengers. Avoid 🚧 roadworks!</p></div>';
+      const board = document.getElementById("bus-grid"), score = document.getElementById("bus-score");
+      function draw() {
+        board.innerHTML = Array.from({ length: 30 }, (_, i) => {
+          const row = Math.floor(i / 5), col = i % 5;
+          const item = objects.find(o => o.row === row && o.lane === col);
+          return `<span>${row === 5 && col === lane ? "🚌" : item ? (item.type === "stop" ? "🧍" : "🚧") : ""}</span>`;
+        }).join("");
+      }
+      function advance(direction) {
+        if (finished) return;
+        if (direction === "left") lane = Math.max(0, lane - 1);
+        if (direction === "right") lane = Math.min(4, lane + 1);
+        objects = objects.map(o => ({ ...o, row: o.row + 1 })).filter(o => o.row < 6);
+        const encounter = objects.find(o => o.row === 5 && o.lane === lane);
+        if (encounter && encounter.type === "stop") {
+          passengers++; objects = objects.filter(o => o !== encounter);
+        } else if (encounter && encounter.type === "roadwork") {
+          bumps++; objects = objects.filter(o => o !== encounter);
+        }
+        tickCount++;
+        if (tickCount % 2 === 0 && Math.random() < .8) {
+          const spawnLane = Math.floor(Math.random() * 5);
+          if (!objects.some(o => o.row === 0 && o.lane === spawnLane)) objects.push({ lane: spawnLane, row: 0, type: Math.random() < .65 ? "stop" : "roadwork" });
+        }
+        score.textContent = `Passengers: ${passengers}/5 · Bumps: ${bumps}/3`;
+        if (passengers >= 5 || bumps >= 3) {
+          finished = true;
+          score.textContent = passengers >= 5 ? "Route complete! All aboard! 🎉" : `Route ended. You picked up ${passengers} passengers.`;
+        }
+        draw();
+      }
+      function key(e) {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp"].includes(e.key)) {
+          e.preventDefault(); advance(e.key === "ArrowLeft" ? "left" : e.key === "ArrowRight" ? "right" : "forward");
+        }
+      }
+      document.addEventListener("keydown", key);
+      gameContent.querySelector("#bus-controls").addEventListener("click", e => {
+        const button = e.target.closest("[data-bus]");
+        if (button) advance(button.dataset.bus);
+      });
+      draw();
+      cleanupGame = () => document.removeEventListener("keydown", key);
+    }
+    function startRobotArena() {
+      let playerHealth = 100, rivalHealth = 100, turn = 0, finished = false;
+      gameContent.innerHTML = '<div class="quick-game"><div class="combat-arena"><span aria-label="Your robot">🤖</span><span>⚡</span><span aria-label="Rival robot">🤖</span></div><p class="score" id="arena-status">Friendly robot match · Choose a move</p><p class="score">Your robot</p><div class="health-track"><div class="health-fill" id="player-health" style="width:100%"></div></div><p class="score" style="margin-top:12px">Rival robot</p><div class="health-track"><div class="health-fill" id="rival-health" style="width:100%"></div></div><div class="quick-buttons" id="arena-controls" style="margin-top:16px"><button data-move="pulse">⚡ Pulse</button><button data-move="shield">🛡️ Shield</button></div><p class="hint">Land energy pulses and use shields to win this friendly, no-gore robot duel.</p></div>';
+      const status = document.getElementById("arena-status");
+      gameContent.querySelector("#arena-controls").addEventListener("click", e => {
+        const button = e.target.closest("[data-move]");
+        if (!button || finished) return;
+        turn++;
+        const shielded = button.dataset.move === "shield";
+        if (shielded) status.textContent = "Your shield is up!";
+        else {
+          rivalHealth = Math.max(0, rivalHealth - 20);
+          status.textContent = "Energy pulse landed!";
+        }
+        const rivalMove = Math.random();
+        if (rivalMove < .7) {
+          playerHealth = Math.max(0, playerHealth - (shielded ? 5 : 15));
+          if (!shielded) status.textContent += " Rival used an energy pulse.";
+          else status.textContent += " Your shield softened the pulse.";
+        } else status.textContent += " Rival recharged.";
+        document.getElementById("player-health").style.width = `${playerHealth}%`;
+        document.getElementById("rival-health").style.width = `${rivalHealth}%`;
+        if (rivalHealth === 0 || playerHealth === 0) {
+          finished = true;
+          status.textContent = rivalHealth === 0 ? `You win the robot match in ${turn} turns! 🎉` : "Rival robot wins this round. Try again!";
+          gameContent.querySelectorAll("#arena-controls button").forEach(move => { move.disabled = true; });
+        }
+      });
+    }
+    function startWildlifePhotoHunt() {
+      const safariAnimals = ["🦁", "🐘", "🦒", "🦓", "🦛"];
+      const wildlife = [...safariAnimals, "🐒", "🦏", "🦩"];
+      let found = 0, targetPosition = -1, finished = false;
+      gameContent.innerHTML = '<div><p class="score" id="wildlife-score">Animals photographed: 0/5</p><h3 id="wildlife-target"></h3><div class="wildlife-grid" id="wildlife-grid"></div><p class="quick-status" id="wildlife-status" aria-live="polite">Track the animal shown above and tap it to take a photo.</p><p class="hint">Explore the safari and collect a photo of all five animals.</p></div>';
+      const board = document.getElementById("wildlife-grid");
+      board.innerHTML = Array.from({ length: 9 }, (_, i) => `<button data-animal="${i}" aria-label="Nature spot ${i + 1}"></button>`).join("");
+      function showTarget() {
+        const target = safariAnimals[found];
+        document.getElementById("wildlife-target").textContent = `Find and photograph: ${target}`;
+        const distractors = wildlife.filter(animal => animal !== target).sort(() => Math.random() - .5).slice(0, 3);
+        const spots = [...distractors, target].sort(() => Math.random() - .5);
+        targetPosition = spots.indexOf(target);
+        board.querySelectorAll("button").forEach((button, i) => {
+          button.textContent = spots[i] || "";
+          button.classList.toggle("active", i === targetPosition);
+          button.setAttribute("aria-label", spots[i] ? `Photograph ${spots[i]}` : `Empty nature spot ${i + 1}`);
+        });
+      }
+      board.addEventListener("click", e => {
+        const button = e.target.closest("[data-animal]");
+        if (finished || !button) return;
+        if (Number(button.dataset.animal) !== targetPosition) {
+          document.getElementById("wildlife-status").textContent = "Not that one — look for the animal shown above.";
+          return;
+        }
+        found++;
+        document.getElementById("wildlife-score").textContent = `Animals photographed: ${found}/5`;
+        if (found === safariAnimals.length) {
+          finished = true;
+          document.getElementById("wildlife-target").textContent = "Safari photo album complete! 📸";
+          document.getElementById("wildlife-status").textContent = "You tracked and photographed all five safari animals. Great expedition!";
+          board.querySelectorAll("button").forEach(spot => { spot.disabled = true; spot.classList.remove("active"); });
+          return;
+        }
+        document.getElementById("wildlife-status").textContent = "Photo added to your album! Find the next animal.";
+        showTarget();
+      });
+      showTarget();
+    }
+  </script>
+</body>
+</html>
